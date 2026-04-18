@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PageShell } from "@/components/page-shell";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  description: "The requested page could not be found on Kevin Tatooles' personal site.",
+};
 
 export default function NotFoundPage() {
   return (
