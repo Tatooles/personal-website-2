@@ -158,6 +158,7 @@ describe("buildHomeSections", () => {
 
     expect(sections.featuredProjects.map((entry) => entry.slug)).toEqual([
       "alpha-launch",
+      "beta-refresh",
     ]);
     expect(sections.recentWriting.map((entry) => entry.slug)).toEqual([
       "ship-small",

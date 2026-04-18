@@ -9,11 +9,15 @@ export function buildHomeSections(projects: ContentEntry[], writing: ContentEntr
   const featuredProjects = sortedProjects
     .filter((entry) => entry.featured)
     .slice(0, 2);
+  const fallbackProjects = sortedProjects.filter((entry) => !entry.featured);
+  const selectedProjects =
+    featuredProjects.length > 0
+      ? [...featuredProjects, ...fallbackProjects].slice(0, 2)
+      : sortedProjects.slice(0, 2);
   const recentWriting = sortByDateDesc(writing).slice(0, 3);
 
   return {
-    featuredProjects:
-      featuredProjects.length > 0 ? featuredProjects : sortedProjects.slice(0, 2),
+    featuredProjects: selectedProjects,
     recentWriting,
   };
 }
