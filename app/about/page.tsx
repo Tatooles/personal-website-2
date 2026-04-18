@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
+
 import { PageShell } from "@/components/page-shell";
 import { siteConfig } from "@/config/site";
+
+export const metadata: Metadata = {
+  title: "About",
+  description: "Learn more about Kevin Tatooles, his work, and how he approaches building products.",
+};
 
 export default function AboutPage() {
   return (

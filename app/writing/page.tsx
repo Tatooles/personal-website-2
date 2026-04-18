@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
+
 import { ContentCard } from "@/components/content-card";
 import { PageShell } from "@/components/page-shell";
 import { getCollection } from "@/lib/content";
+
+export const metadata: Metadata = {
+  title: "Writing",
+  description: "Essays, notes, and process writing by Kevin Tatooles.",
+};
 
 export default async function WritingPage() {
   const writing = await getCollection("writing");

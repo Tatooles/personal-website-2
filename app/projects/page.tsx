@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
+
 import { ContentCard } from "@/components/content-card";
 import { PageShell } from "@/components/page-shell";
 import { getCollection } from "@/lib/content";
+
+export const metadata: Metadata = {
+  title: "Projects",
+  description: "Selected product, design, and engineering projects by Kevin Tatooles.",
+};
 
 export default async function ProjectsPage() {
   const projects = await getCollection("projects");

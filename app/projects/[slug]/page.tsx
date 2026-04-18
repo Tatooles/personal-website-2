@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { PageShell } from "@/components/page-shell";
@@ -11,6 +12,26 @@ import { renderMdx } from "@/lib/mdx";
 export async function generateStaticParams() {
   const projects = await getCollection("projects");
   return projects.map((entry) => ({ slug: entry.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const entry = await getEntry("projects", slug).catch((error: unknown) => {
+    if (error instanceof MissingContentEntryError) {
+      return notFound();
+    }
+
+    throw error;
+  });
+
+  return {
+    title: entry.title,
+    description: entry.summary,
+  };
 }
 
 export default async function ProjectDetailPage({

@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PageShell } from "@/components/page-shell";
 import { siteConfig } from "@/config/site";
+
+export const metadata: Metadata = {
+  title: "Contact",
+  description: "Get in touch with Kevin Tatooles by email or through linked social profiles.",
+};
 
 export default function ContactPage() {
   return (
