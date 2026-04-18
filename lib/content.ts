@@ -24,12 +24,32 @@ function isIsoDate(value: string) {
   return /^\d{4}-\d{2}-\d{2}$/.test(value);
 }
 
+function isRealIsoDate(value: string) {
+  if (!isIsoDate(value)) {
+    return false;
+  }
+
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
 function normalizeDate(value: unknown) {
   if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) {
+      throw new Error("Content entry has an invalid date field");
+    }
+
     return value.toISOString().slice(0, 10);
   }
 
-  if (typeof value === "string" && isIsoDate(value)) {
+  if (typeof value === "string" && isRealIsoDate(value)) {
     return value;
   }
 
@@ -46,6 +66,18 @@ function normalizeTags(value: unknown) {
   }
 
   throw new Error("Content entry has invalid tags field");
+}
+
+function assertUniqueSlugs(entries: ContentEntry[], kind: ContentKind) {
+  const seen = new Set<string>();
+
+  for (const entry of entries) {
+    if (seen.has(entry.slug)) {
+      throw new Error(`Duplicate content slug "${entry.slug}" in "${kind}"`);
+    }
+
+    seen.add(entry.slug);
+  }
 }
 
 function coerceEntry(fileContents: string): ContentEntry {
@@ -95,6 +127,8 @@ export async function getCollection(
         return coerceEntry(raw);
       }),
   );
+
+  assertUniqueSlugs(entries, kind);
 
   return entries.sort((left, right) => right.date.localeCompare(left.date));
 }

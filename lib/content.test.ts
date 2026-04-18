@@ -8,16 +8,20 @@ import { getCollection, getEntry } from "@/lib/content";
 
 const fixturesRoot = `${process.cwd()}/tests/fixtures/content`;
 
-async function writeCollectionFixture(
+async function writeCollectionFixtures(
   kind: "projects" | "writing",
-  slug: string,
-  body: string,
+  files: Record<string, string>,
 ) {
   const rootDir = await mkdtemp(path.join(os.tmpdir(), "content-fixture-"));
   const directory = path.join(rootDir, kind);
 
   await mkdir(directory, { recursive: true });
-  await writeFile(path.join(directory, `${slug}.mdx`), body, "utf8");
+
+  await Promise.all(
+    Object.entries(files).map(([slug, body]) =>
+      writeFile(path.join(directory, `${slug}.mdx`), body, "utf8"),
+    ),
+  );
 
   return rootDir;
 }
@@ -47,10 +51,10 @@ describe("content loaders", () => {
   });
 
   it("normalizes bare YAML dates to ISO strings", async () => {
-    const rootDir = await writeCollectionFixture(
+    const rootDir = await writeCollectionFixtures(
       "projects",
-      "date-normalization",
-      `---
+      {
+        "date-normalization": `---
 title: "Date Normalization"
 summary: "Verifies bare YAML dates."
 date: 2026-02-10
@@ -62,6 +66,7 @@ tags:
 
 Normalization body.
 `,
+      },
     );
 
     const [entry] = await getCollection("projects", rootDir);
@@ -69,25 +74,183 @@ Normalization body.
     expect(entry.date).toBe("2026-02-10");
   });
 
-  it("throws when frontmatter field types are invalid", async () => {
-    const rootDir = await writeCollectionFixture(
+  it("throws when the featured field type is invalid", async () => {
+    const rootDir = await writeCollectionFixtures(
       "writing",
-      "invalid-types",
-      `---
+      {
+        "invalid-featured": `---
 title: "Invalid Types"
 summary: "Catches malformed frontmatter."
 date: "2026-04-02"
-slug: "invalid-types"
+slug: "invalid-featured"
 featured: "false"
+tags:
+  - process
+---
+
+Invalid body.
+`,
+      },
+    );
+
+    await expect(getCollection("writing", rootDir)).rejects.toThrow(
+      'Content entry has invalid featured field',
+    );
+  });
+
+  it("throws when the tags field type is invalid", async () => {
+    const rootDir = await writeCollectionFixtures(
+      "writing",
+      {
+        "invalid-tags": `---
+title: "Invalid Tags"
+summary: "Catches malformed tags."
+date: "2026-04-02"
+slug: "invalid-tags"
+featured: false
 tags: process
 ---
 
 Invalid body.
 `,
+      },
     );
 
     await expect(getCollection("writing", rootDir)).rejects.toThrow(
-      'Content entry has invalid featured field',
+      "Content entry has invalid tags field",
+    );
+  });
+
+  it("throws when the status field type is invalid", async () => {
+    const rootDir = await writeCollectionFixtures(
+      "projects",
+      {
+        "invalid-status": `---
+title: "Invalid Status"
+summary: "Catches malformed status."
+date: "2026-04-02"
+slug: "invalid-status"
+featured: false
+tags:
+  - process
+status:
+  state: shipped
+---
+
+Invalid body.
+`,
+      },
+    );
+
+    await expect(getCollection("projects", rootDir)).rejects.toThrow(
+      "Content entry has invalid status field",
+    );
+  });
+
+  it("throws when the date field is impossible", async () => {
+    const rootDir = await writeCollectionFixtures(
+      "writing",
+      {
+        "invalid-date": `---
+title: "Invalid Date"
+summary: "Rejects impossible dates."
+date: "2026-02-31"
+slug: "invalid-date"
+featured: false
+tags:
+  - process
+---
+
+Invalid body.
+`,
+      },
+    );
+
+    await expect(getCollection("writing", rootDir)).rejects.toThrow(
+      "Content entry has an invalid date field",
+    );
+  });
+
+  it("throws when required frontmatter is missing", async () => {
+    const rootDir = await writeCollectionFixtures(
+      "writing",
+      {
+        "missing-title": `---
+summary: "Missing required title."
+date: "2026-04-02"
+slug: "missing-title"
+featured: false
+tags:
+  - process
+---
+
+Invalid body.
+`,
+      },
+    );
+
+    await expect(getCollection("writing", rootDir)).rejects.toThrow(
+      "Content entry is missing required frontmatter",
+    );
+  });
+
+  it("throws when required string frontmatter has the wrong type", async () => {
+    const rootDir = await writeCollectionFixtures(
+      "projects",
+      {
+        "invalid-title-type": `---
+title: 123
+summary: "Invalid title type."
+date: "2026-04-02"
+slug: "invalid-title-type"
+featured: false
+tags:
+  - process
+---
+
+Invalid body.
+`,
+      },
+    );
+
+    await expect(getCollection("projects", rootDir)).rejects.toThrow(
+      "Content entry has invalid string frontmatter",
+    );
+  });
+
+  it("throws when duplicate slugs exist in a collection", async () => {
+    const rootDir = await writeCollectionFixtures(
+      "projects",
+      {
+        "first-entry": `---
+title: "First Entry"
+summary: "First duplicate slug."
+date: "2026-04-02"
+slug: "duplicate-slug"
+featured: false
+tags:
+  - process
+---
+
+First body.
+`,
+        "second-entry": `---
+title: "Second Entry"
+summary: "Second duplicate slug."
+date: "2026-04-03"
+slug: "duplicate-slug"
+featured: true
+tags:
+  - process
+---
+
+Second body.
+`,
+      },
+    );
+
+    await expect(getCollection("projects", rootDir)).rejects.toThrow(
+      'Duplicate content slug "duplicate-slug" in "projects"',
     );
   });
 });
