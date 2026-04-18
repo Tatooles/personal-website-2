@@ -4,7 +4,11 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { getCollection, getEntry } from "@/lib/content";
+import {
+  getCollection,
+  getEntry,
+  MissingContentEntryError,
+} from "@/lib/content";
 
 const fixturesRoot = `${process.cwd()}/tests/fixtures/content`;
 
@@ -118,7 +122,7 @@ Minimal body.
   it("throws when an entry is missing", async () => {
     await expect(
       getEntry("projects", "missing-entry", fixturesRoot),
-    ).rejects.toThrow('Missing content entry "missing-entry" in "projects"');
+    ).rejects.toBeInstanceOf(MissingContentEntryError);
   });
 
   it("normalizes bare YAML dates to ISO strings", async () => {

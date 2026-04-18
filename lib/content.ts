@@ -16,6 +16,18 @@ export type ContentEntry = {
   content: string;
 };
 
+export class MissingContentEntryError extends Error {
+  kind: ContentKind;
+  slug: string;
+
+  constructor(kind: ContentKind, slug: string) {
+    super(`Missing content entry "${slug}" in "${kind}"`);
+    this.name = "MissingContentEntryError";
+    this.kind = kind;
+    this.slug = slug;
+  }
+}
+
 function getDirectory(kind: ContentKind, rootDir: string) {
   return path.join(rootDir, kind);
 }
@@ -170,7 +182,7 @@ export async function getEntry(
   const entry = collection.find((item) => item.slug === slug);
 
   if (!entry) {
-    throw new Error(`Missing content entry "${slug}" in "${kind}"`);
+    throw new MissingContentEntryError(kind, slug);
   }
 
   return entry;

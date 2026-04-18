@@ -1,15 +1,12 @@
 import { notFound } from "next/navigation";
 
 import { PageShell } from "@/components/page-shell";
-import { getCollection, getEntry } from "@/lib/content";
+import {
+  getCollection,
+  getEntry,
+  MissingContentEntryError,
+} from "@/lib/content";
 import { renderMdx } from "@/lib/mdx";
-
-function isMissingProjectEntryError(error: unknown, slug: string) {
-  return (
-    error instanceof Error &&
-    error.message === `Missing content entry "${slug}" in "projects"`
-  );
-}
 
 export async function generateStaticParams() {
   const projects = await getCollection("projects");
@@ -23,7 +20,7 @@ export default async function ProjectDetailPage({
 }) {
   const { slug } = await params;
   const entry = await getEntry("projects", slug).catch((error: unknown) => {
-    if (isMissingProjectEntryError(error, slug)) {
+    if (error instanceof MissingContentEntryError) {
       return notFound();
     }
 

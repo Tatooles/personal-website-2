@@ -1,15 +1,12 @@
 import { notFound } from "next/navigation";
 
 import { PageShell } from "@/components/page-shell";
-import { getCollection, getEntry } from "@/lib/content";
+import {
+  getCollection,
+  getEntry,
+  MissingContentEntryError,
+} from "@/lib/content";
 import { renderMdx } from "@/lib/mdx";
-
-function isMissingWritingEntryError(error: unknown, slug: string) {
-  return (
-    error instanceof Error &&
-    error.message === `Missing content entry "${slug}" in "writing"`
-  );
-}
 
 export async function generateStaticParams() {
   const writing = await getCollection("writing");
@@ -23,7 +20,7 @@ export default async function WritingDetailPage({
 }) {
   const { slug } = await params;
   const entry = await getEntry("writing", slug).catch((error: unknown) => {
-    if (isMissingWritingEntryError(error, slug)) {
+    if (error instanceof MissingContentEntryError) {
       return notFound();
     }
 
