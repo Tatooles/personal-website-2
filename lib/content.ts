@@ -41,7 +41,7 @@ function isRealIsoDate(value: string) {
 }
 
 function getRawFrontmatterValue(fileContents: string, key: string) {
-  const frontmatter = fileContents.match(/^---\n([\s\S]*?)\n---/);
+  const frontmatter = fileContents.match(/^---\r?\n([\s\S]*?)\r?\n---/);
 
   if (!frontmatter) {
     return undefined;
@@ -142,7 +142,15 @@ export async function getCollection(
 
   assertUniqueSlugs(entries, kind);
 
-  return entries.sort((left, right) => right.date.localeCompare(left.date));
+  return entries.sort((left, right) => {
+    const byDate = right.date.localeCompare(left.date);
+
+    if (byDate !== 0) {
+      return byDate;
+    }
+
+    return left.slug.localeCompare(right.slug);
+  });
 }
 
 export async function getEntry(

@@ -48,6 +48,42 @@ describe("content loaders", () => {
     });
   });
 
+  it("uses slug as a deterministic tiebreaker for same-day entries", async () => {
+    const rootDir = await writeCollectionFixtures(
+      "projects",
+      {
+        zeta: `---
+title: "Zeta"
+summary: "Later in the alphabet."
+date: "2026-04-02"
+slug: "zeta"
+featured: false
+tags:
+  - test
+---
+
+Zeta body.
+`,
+        alpha: `---
+title: "Alpha"
+summary: "Earlier in the alphabet."
+date: "2026-04-02"
+slug: "alpha"
+featured: false
+tags:
+  - test
+---
+
+Alpha body.
+`,
+      },
+    );
+
+    const entries = await getCollection("projects", rootDir);
+
+    expect(entries.map((entry) => entry.slug)).toEqual(["alpha", "zeta"]);
+  });
+
   it("returns a single entry by slug", async () => {
     const entry = await getEntry("writing", "ship-small", fixturesRoot);
 
@@ -80,6 +116,27 @@ Normalization body.
 `,
       },
     );
+
+    const [entry] = await getCollection("projects", rootDir);
+
+    expect(entry.date).toBe("2026-02-10");
+  });
+
+  it("normalizes bare YAML dates from CRLF frontmatter", async () => {
+    const rootDir = await writeCollectionFixtures("projects", {
+      "crlf-date": `---\r
+title: "CRLF Date"\r
+summary: "Verifies CRLF frontmatter."\r
+date: 2026-02-10\r
+slug: "crlf-date"\r
+featured: true\r
+tags:\r
+  - testing\r
+---\r
+\r
+CRLF body.\r
+`,
+    });
 
     const [entry] = await getCollection("projects", rootDir);
 
