@@ -92,6 +92,29 @@ Alpha body.
     expect(entry.content).toContain("Ship small body.");
   });
 
+  it("defaults omitted optional metadata", async () => {
+    const rootDir = await writeCollectionFixtures("writing", {
+      "minimal-entry": `---
+title: "Minimal Entry"
+summary: "No optional metadata."
+date: "2026-04-05"
+slug: "minimal-entry"
+---
+
+Minimal body.
+`,
+    });
+
+    const [entry] = await getCollection("writing", rootDir);
+
+    expect(entry).toMatchObject({
+      slug: "minimal-entry",
+      featured: false,
+      tags: [],
+      status: undefined,
+    });
+  });
+
   it("throws when an entry is missing", async () => {
     await expect(
       getEntry("projects", "missing-entry", fixturesRoot),
@@ -213,6 +236,28 @@ Invalid body.
 
     await expect(getCollection("projects", rootDir)).rejects.toThrow(
       "invalid-status.mdx: invalid status field",
+    );
+  });
+
+  it("throws when writing entries include project-only status metadata", async () => {
+    const rootDir = await writeCollectionFixtures(
+      "writing",
+      {
+        "writing-status": `---
+title: "Writing Status"
+summary: "Rejects project-only metadata."
+date: "2026-04-02"
+slug: "writing-status"
+status: "Shipped"
+---
+
+Invalid body.
+`,
+      },
+    );
+
+    await expect(getCollection("writing", rootDir)).rejects.toThrow(
+      "writing-status.mdx: unsupported status field",
     );
   });
 

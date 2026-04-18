@@ -91,7 +91,11 @@ function assertUniqueSlugs(entries: ContentEntry[], kind: ContentKind) {
   }
 }
 
-function coerceEntry(fileContents: string, sourceLabel: string): ContentEntry {
+function coerceEntry(
+  kind: ContentKind,
+  fileContents: string,
+  sourceLabel: string,
+): ContentEntry {
   const { data, content } = matter(fileContents);
   const rawDateValue = getRawFrontmatterValue(fileContents, "date");
 
@@ -111,6 +115,10 @@ function coerceEntry(fileContents: string, sourceLabel: string): ContentEntry {
     throw new Error(`${sourceLabel}: invalid status field`);
   }
 
+  if (kind === "writing" && data.status !== undefined) {
+    throw new Error(`${sourceLabel}: unsupported status field`);
+  }
+
   return {
     slug: data.slug,
     title: data.title,
@@ -118,7 +126,7 @@ function coerceEntry(fileContents: string, sourceLabel: string): ContentEntry {
     date: normalizeDate(data.date, rawDateValue, sourceLabel),
     featured: data.featured ?? false,
     tags: normalizeTags(data.tags, sourceLabel),
-    status: data.status,
+    status: kind === "projects" ? data.status : undefined,
     content: content.trim(),
   };
 }
@@ -136,7 +144,7 @@ export async function getCollection(
       .map(async (file) => {
         const fullPath = path.join(directory, file);
         const raw = await readFile(fullPath, "utf8");
-        return coerceEntry(raw, fullPath);
+        return coerceEntry(kind, raw, fullPath);
       }),
   );
 
