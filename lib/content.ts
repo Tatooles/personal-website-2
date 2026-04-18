@@ -20,6 +20,34 @@ function getDirectory(kind: ContentKind, rootDir: string) {
   return path.join(rootDir, kind);
 }
 
+function isIsoDate(value: string) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+function normalizeDate(value: unknown) {
+  if (value instanceof Date) {
+    return value.toISOString().slice(0, 10);
+  }
+
+  if (typeof value === "string" && isIsoDate(value)) {
+    return value;
+  }
+
+  throw new Error("Content entry has an invalid date field");
+}
+
+function normalizeTags(value: unknown) {
+  if (value === undefined) {
+    return [];
+  }
+
+  if (Array.isArray(value) && value.every((tag) => typeof tag === "string")) {
+    return value;
+  }
+
+  throw new Error("Content entry has invalid tags field");
+}
+
 function coerceEntry(fileContents: string): ContentEntry {
   const { data, content } = matter(fileContents);
 
@@ -27,14 +55,26 @@ function coerceEntry(fileContents: string): ContentEntry {
     throw new Error("Content entry is missing required frontmatter");
   }
 
+  if (typeof data.title !== "string" || typeof data.summary !== "string" || typeof data.slug !== "string") {
+    throw new Error("Content entry has invalid string frontmatter");
+  }
+
+  if (data.featured !== undefined && typeof data.featured !== "boolean") {
+    throw new Error("Content entry has invalid featured field");
+  }
+
+  if (data.status !== undefined && typeof data.status !== "string") {
+    throw new Error("Content entry has invalid status field");
+  }
+
   return {
-    slug: String(data.slug),
-    title: String(data.title),
-    summary: String(data.summary),
-    date: String(data.date),
-    featured: Boolean(data.featured),
-    tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-    status: data.status ? String(data.status) : undefined,
+    slug: data.slug,
+    title: data.title,
+    summary: data.summary,
+    date: normalizeDate(data.date),
+    featured: data.featured ?? false,
+    tags: normalizeTags(data.tags),
+    status: data.status,
     content: content.trim(),
   };
 }
