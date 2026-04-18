@@ -4,7 +4,7 @@ export const siteConfig = {
   description: "Personal website for projects, essays, and contact details.",
   intro:
     "I build thoughtful digital products, write about process and systems, and keep a running record of what I'm learning.",
-  email: "hello@example.com",
+  email: "kevintatooles@gmail.com",
   navigation: [
     { href: "/", label: "Home" },
     { href: "/about", label: "About" },
@@ -13,7 +13,6 @@ export const siteConfig = {
     { href: "/contact", label: "Contact" },
   ],
   socialLinks: [
-    { href: "https://github.com/example", label: "GitHub" },
-    { href: "https://www.linkedin.com/in/example", label: "LinkedIn" },
+    { href: "https://github.com/Tatooles", label: "GitHub" },
   ],
 } as const;
