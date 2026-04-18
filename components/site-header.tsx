@@ -11,7 +11,11 @@ export function SiteHeader() {
         </Link>
         <nav className="flex flex-wrap items-center gap-5 text-sm text-zinc-600">
           {siteConfig.navigation.map((item) => (
-            <Link key={item.href} href={item.href} className="transition hover:text-zinc-950">
+            <Link
+              key={item.href}
+              href={item.href}
+              className="underline decoration-zinc-300 underline-offset-4 transition hover:text-zinc-950 hover:decoration-zinc-950"
+            >
               {item.label}
             </Link>
           ))}

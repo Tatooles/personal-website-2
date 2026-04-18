@@ -12,7 +12,10 @@ export function ContentCard({ href, title, summary, meta }: ContentCardProps) {
     <article className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm shadow-zinc-200/60">
       <p className="text-sm text-zinc-500">{meta}</p>
       <h3 className="mt-2 text-xl font-semibold tracking-tight text-zinc-950">
-        <Link href={href} className="hover:text-zinc-700">
+        <Link
+          href={href}
+          className="underline decoration-zinc-300 underline-offset-4 hover:text-zinc-700 hover:decoration-zinc-700"
+        >
           {title}
         </Link>
       </h3>

@@ -7,7 +7,10 @@ describe("SiteHeader", () => {
   it("renders the full primary navigation", () => {
     render(<SiteHeader />);
 
-    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
+    const homeLink = screen.getByRole("link", { name: "Home" });
+
+    expect(homeLink).toHaveAttribute("href", "/");
+    expect(homeLink.className).toContain("underline");
     expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
     expect(screen.getByRole("link", { name: "Projects" })).toHaveAttribute("href", "/projects");
     expect(screen.getByRole("link", { name: "Writing" })).toHaveAttribute("href", "/writing");

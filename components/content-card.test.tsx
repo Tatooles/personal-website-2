@@ -14,10 +14,10 @@ describe("ContentCard", () => {
       />,
     );
 
-    expect(screen.getByRole("link", { name: /Alpha Launch/i })).toHaveAttribute(
-      "href",
-      "/projects/alpha-launch",
-    );
+    const titleLink = screen.getByRole("link", { name: /Alpha Launch/i });
+
+    expect(titleLink).toHaveAttribute("href", "/projects/alpha-launch");
+    expect(titleLink.className).toContain("underline");
     expect(screen.getByText("First release of the platform.")).toBeInTheDocument();
     expect(screen.getByText("2026")).toBeInTheDocument();
   });
