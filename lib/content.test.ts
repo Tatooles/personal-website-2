@@ -34,6 +34,18 @@ describe("content loaders", () => {
       "beta-refresh",
       "alpha-launch",
     ]);
+    expect(projects[0]).toMatchObject({
+      slug: "beta-refresh",
+      featured: false,
+      tags: ["design"],
+      status: "In progress",
+    });
+    expect(projects[1]).toMatchObject({
+      slug: "alpha-launch",
+      featured: true,
+      tags: ["product"],
+      status: "Shipped",
+    });
   });
 
   it("returns a single entry by slug", async () => {
@@ -94,7 +106,7 @@ Invalid body.
     );
 
     await expect(getCollection("writing", rootDir)).rejects.toThrow(
-      'Content entry has invalid featured field',
+      "invalid-featured.mdx: invalid featured field",
     );
   });
 
@@ -117,7 +129,7 @@ Invalid body.
     );
 
     await expect(getCollection("writing", rootDir)).rejects.toThrow(
-      "Content entry has invalid tags field",
+      "invalid-tags.mdx: invalid tags field",
     );
   });
 
@@ -143,7 +155,7 @@ Invalid body.
     );
 
     await expect(getCollection("projects", rootDir)).rejects.toThrow(
-      "Content entry has invalid status field",
+      "invalid-status.mdx: invalid status field",
     );
   });
 
@@ -167,7 +179,31 @@ Invalid body.
     );
 
     await expect(getCollection("writing", rootDir)).rejects.toThrow(
-      "Content entry has an invalid date field",
+      "invalid-date.mdx: invalid date field",
+    );
+  });
+
+  it("throws when the date field is a timestamp instead of a calendar day", async () => {
+    const rootDir = await writeCollectionFixtures(
+      "writing",
+      {
+        "timestamp-date": `---
+title: "Timestamp Date"
+summary: "Rejects timestamp values."
+date: 2026-02-10T23:00:00-05:00
+slug: "timestamp-date"
+featured: false
+tags:
+  - process
+---
+
+Invalid body.
+`,
+      },
+    );
+
+    await expect(getCollection("writing", rootDir)).rejects.toThrow(
+      "timestamp-date.mdx: invalid date field",
     );
   });
 
@@ -190,7 +226,7 @@ Invalid body.
     );
 
     await expect(getCollection("writing", rootDir)).rejects.toThrow(
-      "Content entry is missing required frontmatter",
+      "missing-title.mdx: missing required frontmatter",
     );
   });
 
@@ -214,7 +250,7 @@ Invalid body.
     );
 
     await expect(getCollection("projects", rootDir)).rejects.toThrow(
-      "Content entry has invalid string frontmatter",
+      "invalid-title-type.mdx: invalid string frontmatter",
     );
   });
 

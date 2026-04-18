@@ -40,23 +40,34 @@ function isRealIsoDate(value: string) {
   );
 }
 
-function normalizeDate(value: unknown) {
+function getRawFrontmatterValue(fileContents: string, key: string) {
+  const frontmatter = fileContents.match(/^---\n([\s\S]*?)\n---/);
+
+  if (!frontmatter) {
+    return undefined;
+  }
+
+  const field = frontmatter[1].match(new RegExp(`^${key}:\\s*(.+)$`, "m"));
+  return field?.[1]?.trim();
+}
+
+function normalizeDate(value: unknown, rawValue: string | undefined, sourceLabel: string) {
   if (value instanceof Date) {
-    if (Number.isNaN(value.getTime())) {
-      throw new Error("Content entry has an invalid date field");
+    if (Number.isNaN(value.getTime()) || !rawValue || !isRealIsoDate(rawValue)) {
+      throw new Error(`${sourceLabel}: invalid date field`);
     }
 
-    return value.toISOString().slice(0, 10);
+    return rawValue;
   }
 
   if (typeof value === "string" && isRealIsoDate(value)) {
     return value;
   }
 
-  throw new Error("Content entry has an invalid date field");
+  throw new Error(`${sourceLabel}: invalid date field`);
 }
 
-function normalizeTags(value: unknown) {
+function normalizeTags(value: unknown, sourceLabel: string) {
   if (value === undefined) {
     return [];
   }
@@ -65,7 +76,7 @@ function normalizeTags(value: unknown) {
     return value;
   }
 
-  throw new Error("Content entry has invalid tags field");
+  throw new Error(`${sourceLabel}: invalid tags field`);
 }
 
 function assertUniqueSlugs(entries: ContentEntry[], kind: ContentKind) {
@@ -80,32 +91,33 @@ function assertUniqueSlugs(entries: ContentEntry[], kind: ContentKind) {
   }
 }
 
-function coerceEntry(fileContents: string): ContentEntry {
+function coerceEntry(fileContents: string, sourceLabel: string): ContentEntry {
   const { data, content } = matter(fileContents);
+  const rawDateValue = getRawFrontmatterValue(fileContents, "date");
 
   if (!data.title || !data.summary || !data.date || !data.slug) {
-    throw new Error("Content entry is missing required frontmatter");
+    throw new Error(`${sourceLabel}: missing required frontmatter`);
   }
 
   if (typeof data.title !== "string" || typeof data.summary !== "string" || typeof data.slug !== "string") {
-    throw new Error("Content entry has invalid string frontmatter");
+    throw new Error(`${sourceLabel}: invalid string frontmatter`);
   }
 
   if (data.featured !== undefined && typeof data.featured !== "boolean") {
-    throw new Error("Content entry has invalid featured field");
+    throw new Error(`${sourceLabel}: invalid featured field`);
   }
 
   if (data.status !== undefined && typeof data.status !== "string") {
-    throw new Error("Content entry has invalid status field");
+    throw new Error(`${sourceLabel}: invalid status field`);
   }
 
   return {
     slug: data.slug,
     title: data.title,
     summary: data.summary,
-    date: normalizeDate(data.date),
+    date: normalizeDate(data.date, rawDateValue, sourceLabel),
     featured: data.featured ?? false,
-    tags: normalizeTags(data.tags),
+    tags: normalizeTags(data.tags, sourceLabel),
     status: data.status,
     content: content.trim(),
   };
@@ -124,7 +136,7 @@ export async function getCollection(
       .map(async (file) => {
         const fullPath = path.join(directory, file);
         const raw = await readFile(fullPath, "utf8");
-        return coerceEntry(raw);
+        return coerceEntry(raw, fullPath);
       }),
   );
 
