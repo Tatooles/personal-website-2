@@ -32,7 +32,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} bg-stone-50 text-zinc-950 antialiased`}>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col bg-stone-50 text-zinc-950 antialiased`}
+      >
         <SiteHeader />
         {children}
         <SiteFooter />
